@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FastBank POS</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p:#0B5FA5;
+  --g:#1B9E5A;
+  --r:#D93025;
+  --bg:#EEF1F5;
+  --t:#1B2430;
+  --m:#6B7686;
+  --b:#DDE2E9;
+  --w:#fff;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body {
+  height:100%;
+}
+
+body {
+  font-family:Roboto,system-ui,sans-serif;
+  background:#cfd6e0;
+  color:var(--t);
+  display:flex;
+  justify-content:center;
+}
+
+.i {
+  font-family:'Material Symbols Rounded';
+  font-weight:400;
+  font-style:normal;
+  font-size:24px;
+  line-height:1;
+  display:inline-block;
+  font-feature-settings:'liga';
+  user-select:none;
+}
+
+#app {
+  width:100%;
+  max-width:430px;
+  height:100%;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow:hidden;
+}
+
+header {
+  background:var(--p);
+  color:#fff;
+  height:calc(56px + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 6px 0 4px;
+  display:flex;
+  align-items:center;
+  flex:none;
+}
+
+.ib {
+  background:none;
+  border:0;
+  color:#fff;
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#ht {
+  flex:1;
+  font-size:19px;
+  font-weight:500;
+}
+
+#sd {
+  font-size:12px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding-right:10px;
+}
+
+#sd:before {
+  content:'';
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--r);
+}
+
+#sd.on:before {
+  background:#5CE29A;
+}
+
+main {
+  flex:1;
+  min-height:0;
+  position:relative;
+}
+
+.v {
+  display:none;
+  position:absolute;
+  inset:0;
+  overflow-y:auto;
+  padding:14px;
+}
+
+.v.a {
+  display:block;
+}
+
+.v.f {
+  padding:0;
+}
+
+.v.f.a {
+  display:flex;
+  flex-direction:column;
+}
+
+nav {
+  display:flex;
+  background:var(--w);
+  border-top:1px solid var(--b);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  flex:none;
+}
+
+nav button {
+  flex:1;
+  border:0;
+  background:none;
+  color:var(--m);
+  font:500 11px Roboto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:9px 0 8px;
+}
+
+nav button.a {
+  color:var(--p);
+}
+
+.mc {
+  background:var(--w);
+  border:1px solid var(--b);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+}
+
+.mc b {
+  display:block;
+  font-size:17px;
+  font-weight:500;
+}
+
+.mc small {
+  font-size:11px;
+  color:var(--m);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+.mg {
+  display:grid;
+  grid-template-columns:1.6fr 1fr .8fr;
+  gap:8px;
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid var(--b);
+}
+
+.mg b {
+  font-size:13px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.tile {
+  background:var(--w);
+  border:1px solid var(--b);
+  border-radius:14px;
+  height:112px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:flex-start;
+  font:500 16px Roboto;
+  color:var(--t);
+  text-align:left;
+}
+
+.tile .i {
+  font-size:32px;
+  color:var(--p);
+}
+
+.tile:active {
+  background:#E8F1FA;
+}
+
+.rdr {
+  margin-top:14px;
+  font-size:13px;
+  color:var(--m);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.ad {
+  background:var(--w);
+  padding:16px 18px;
+  border-bottom:1px solid var(--b);
+  flex:none;
+}
+
+.ad small {
+  font-size:12px;
+  color:var(--m);
+  font-weight:500;
+  letter-spacing:.6px;
+}
+
+.av {
+  display:flex;
+  align-items:baseline;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:4px;
+}
+
+.av span {
+  font-size:16px;
+  color:var(--m);
+  font-weight:500;
+}
+
+.av b {
+  font-size:44px;
+  font-weight:500;
+  word-break:break-all;
+}
+
+.qy {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--b);
+  font-size:14px;
+  color:var(--m);
+}
+
+.qy input {
+  width:84px;
+  height:38px;
+  margin:0;
+  text-align:center;
+}
+
+.kp {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-auto-rows:1fr;
+  gap:1px;
+  background:var(--b);
+  flex:1;
+  min-height:0;
+}
+
+.kp button {
+  border:0;
+  background:var(--w);
+  font:400 28px Roboto;
+  color:var(--t);
+}
+
+.kp button:active {
+  background:#E8F1FA;
+}
+
+.kp .e {
+  background:var(--g);
+  color:#fff;
+  grid-row:span 2;
+  font:500 17px Roboto;
+}
+
+.kp .c {
+  background:var(--r);
+  color:#fff;
+  font:500 15px Roboto;
+}
+
+.kp .x {
+  background:#F4F6F9;
+}
+
+.cen {
+  text-align:center;
+  padding:28px 20px;
+}
+
+.cen h2 {
+  font-size:21px;
+  font-weight:500;
+  margin-top:14px;
+}
+
+.cen p {
+  color:var(--m);
+  font-size:14px;
+  margin-top:6px;
+}
+
+.nfcb {
+  width:132px;
+  height:132px;
+  border-radius:50%;
+  background:#E3EEF9;
+  color:var(--p);
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+.nfcb .i {
+  font-size:64px;
+}
+
+.nfcb:after {
+  content:'';
+  position:absolute;
+  inset:-9px;
+  border-radius:50%;
+  border:2px solid var(--p);
+  opacity:.4;
+  animation:pl 1.6s infinite;
+}
+
+@keyframes pl {
+  to {
+    transform:scale(1.25);
+    opacity:0;
+  }
+}
+
+.ring {
+  position:relative;
+  width:70px;
+  height:70px;
+  margin:0 auto 18px;
+}
+
+.ring span {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:9px;
+  height:9px;
+  margin:-4.5px;
+  border-radius:50%;
+  background:var(--p);
+  animation:dt .8s linear infinite;
+}
+
+@keyframes dt {
+  0% {
+    opacity:1;
+  }
+  100% {
+    opacity:.12;
+  }
+}
+
+.btn {
+  border:0;
+  border-radius:12px;
+  height:50px;
+  font:500 16px Roboto;
+  color:#fff;
+  background:var(--p);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+}
+
+.btn.g {
+  background:var(--g);
+}
+
+.btn.r {
+  background:var(--r);
+}
+
+.btn.o {
+  background:var(--w);
+  color:var(--t);
+  border:1px solid var(--b);
+}
+
+.btn:disabled {
+  opacity:.5;
+}
+
+.bt {
+  padding:14px;
+  display:grid;
+  gap:10px;
+  margin-top:auto;
+}
+
+.card {
+  background:var(--w);
+  border:1px solid var(--b);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+}
+
+.card h3 {
+  font-size:12px;
+  color:var(--m);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  margin-bottom:10px;
+}
+
+label {
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:5px;
+}
+
+input,select {
+  width:100%;
+  height:46px;
+  border:1.5px solid var(--b);
+  border-radius:10px;
+  padding:0 12px;
+  font:400 16px Roboto;
+  background:var(--w);
+  color:var(--t);
+  outline:none;
+  margin-bottom:12px;
+}
+
+input:focus,select:focus {
+  border-color:var(--p);
+}
+
+.big {
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto;
+  color:#fff;
+}
+
+.big.g {
+  background:var(--g);
+}
+
+.big.r {
+  background:var(--r);
+}
+
+.big .i {
+  font-size:46px;
+}
+
+.rw .r,.rc .r {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:9px 0;
+  border-bottom:1px solid var(--b);
+  font-size:14px;
+}
+
+.r span {
+  color:var(--m);
+}
+
+.r b {
+  font-weight:500;
+  text-align:right;
+}
+
+.steps {
+  text-align:left;
+  font-size:13px;
+  color:var(--m);
+  margin-top:16px;
+}
+
+.steps div {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:3px 0;
+}
+
+.steps .i {
+  font-size:18px;
+  color:var(--g);
+}
+
+.li {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--b);
+}
+
+.li:last-child {
+  border:0;
+}
+
+.li .ic {
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:#E3EEF9;
+  color:var(--p);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+
+.li .x {
+  flex:1;
+  min-width:0;
+}
+
+.li b {
+  display:block;
+  font-size:15px;
+  font-weight:500;
+}
+
+.li small {
+  color:var(--m);
+  font-size:12px;
+}
+
+.li .am {
+  text-align:right;
+  font-weight:500;
+  font-size:15px;
+}
+
+.li .am small {
+  display:block;
+  font-weight:500;
+}
+
+.ok {
+  color:var(--g);
+}
+
+.no {
+  color:var(--r);
+}
+
+.em {
+  text-align:center;
+  color:var(--m);
+  padding:26px 10px;
+  font-size:14px;
+}
+
+.sw {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 0;
+  border-bottom:1px solid var(--b);
+}
+
+.sw:last-child {
+  border:0;
+}
+
+.sw b {
+  font-weight:500;
+  font-size:15px;
+}
+
+.sw small {
+  display:block;
+  color:var(--m);
+  font-size:12px;
+}
+
+.tg {
+  width:48px;
+  height:28px;
+  border-radius:28px;
+  background:#C5CDD8;
+  position:relative;
+  border:0;
+  flex:none;
+}
+
+.tg:after {
+  content:'';
+  position:absolute;
+  left:3px;
+  top:3px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:#fff;
+  transition:.2s;
+}
+
+.tg.on {
+  background:var(--g);
+}
+
+.tg.on:after {
+  left:23px;
+}
+
+.bar {
+  margin-bottom:12px;
+}
+
+.bar div:first-child {
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:5px;
+}
+
+.trk {
+  height:9px;
+  background:var(--bg);
+  border-radius:9px;
+  overflow:hidden;
+}
+
+.trk i {
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--g);
+  transition:width .3s;
+}
+
+.st4 {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+.st4 div {
+  background:var(--bg);
+  border-radius:10px;
+  padding:10px;
+  font-size:11px;
+  color:var(--m);
+}
+
+.st4 b {
+  display:block;
+  font-size:17px;
+  color:var(--t);
+  font-weight:500;
+  margin-top:2px;
+}
+
+.fg {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 10px;
+}
+
+.chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+.chip {
+  padding:8px 13px;
+  border-radius:20px;
+  border:1.5px solid var(--b);
+  font:500 13px Roboto;
+  background:var(--w);
+  color:var(--m);
+}
+
+.chip.on {
+  border-color:var(--g);
+  color:var(--g);
+}
+
+.logs {
+  font:12px ui-monospace,Menlo,monospace;
+  color:var(--m);
+  max-height:140px;
+  overflow:auto;
+  line-height:1.7;
+}
+
+.msg {
+  font-size:13px;
+  min-height:18px;
+  margin:-4px 0 10px;
+}
+
+.sh {
+  position:absolute;
+  inset:0;
+  background:rgba(20,30,45,.5);
+  z-index:9;
+  display:none;
+  align-items:flex-end;
+}
+
+.sh.a {
+  display:flex;
+}
+
+.sh>div {
+  background:var(--w);
+  width:100%;
+  border-radius:18px 18px 0 0;
+  padding:18px 14px calc(env(safe-area-inset-bottom,0px) + 14px);
+  max-height:90%;
+  overflow:auto;
+}
+
+.rc {
+  background:var(--w);
+  border:1px dashed #AEB8C6;
+  border-radius:8px;
+  padding:16px;
+  font:13px ui-monospace,Menlo,monospace;
+}
+
+.rc h2 {
+  text-align:center;
+  font:700 16px Roboto;
+}
+
+.rc p {
+  text-align:center;
+  color:var(--m);
+  margin:2px 0 8px;
+}
+
+.rc .r {
+  font-size:13px;
+  border-bottom:1px dashed #D5DBE4;
+}
+
+#rdi {
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+  width:1px;
+  height:1px;
+  left:-10px;
+}
+
+#toast {
+  position:absolute;
+  left:16px;
+  right:16px;
+  bottom:80px;
+  background:var(--t);
+  color:#fff;
+  padding:12px 14px;
+  border-radius:10px;
+  font-size:14px;
+  z-index:20;
+  display:none;
+}
+
+@media print {
+  body * {
+    visibility:hidden;
+  }
+  #rcp,#rcp * {
+    visibility:visible;
+  }
+  #rcp {
+    position:absolute;
+    left:0;
+    top:0;
+    width:80mm;
+  }
+  #rcp:after {
+    display:none;
+  }
+}
+
+.paper {
+  background:#fff;
+  color:#111;
+  padding:22px 18px 24px;
+  font:13px ui-monospace,Menlo,Consolas,monospace;
+  position:relative;
+  border:1px solid var(--b);
+  border-bottom:0;
+  margin-bottom:22px;
+}
+
+.paper:after {
+  content:'';
+  position:absolute;
+  left:-1px;
+  right:-1px;
+  bottom:-9px;
+  height:10px;
+  background:linear-gradient(135deg,#fff 25%,transparent 25%) -6px 0,linear-gradient(225deg,#fff 25%,transparent 25%) -6px 0;
+  background-size:12px 12px;
+}
+
+.rh {
+  text-align:center;
+  line-height:1.5;
+}
+
+.rh .i {
+  font-size:34px;
+  color:var(--p);
+}
+
+.rh b {
+  display:block;
+  font:700 17px Roboto;
+  letter-spacing:1px;
+}
+
+.rh small {
+  color:#555;
+  font-size:11px;
+}
+
+.stamp {
+  text-align:center;
+  font:700 15px Roboto;
+  letter-spacing:3px;
+  margin:12px auto 4px;
+  width:max-content;
+  padding:5px 14px;
+  border:2px solid;
+  border-radius:6px;
+}
+
+.stamp.ok {
+  color:var(--g);
+}
+
+.stamp.no {
+  color:var(--r);
+}
+
+.dl {
+  border-top:1px dashed #9AA5B4;
+  margin:10px 0;
+}
+
+.rr {
+  display:flex;
+  gap:6px;
+  align-items:flex-end;
+  padding:3px 0;
+}
+
+.rr span {
+  color:#555;
+}
+
+.rr em {
+  flex:1;
+  border-bottom:1px dotted #B5BECB;
+  margin-bottom:4px;
+}
+
+.rr b {
+  font-weight:500;
+  text-align:right;
+  max-width:58%;
+  word-break:break-word;
+}
+
+.tot {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font:700 14px Roboto;
+}
+
+.tot b {
+  font-size:22px;
+}
+
+.ft {
+  text-align:center;
+  color:#555;
+  font-size:11px;
+  line-height:1.8;
+}
+
+</style></head>
+<body><div id="app">
+<header>
+  <button class="ib" id="bk">
+  <span class="i">arrow_back</span>
+  </button>
+  <div id="ht">FastBank POS</div>
+  <div id="sd">Online</div>
+  </header>
+<main>
+<section class="v a" id="home">
+ <div class="mc">
+   <small>Merchant</small>
+   <b id="hm">
+   </b>
+   <div class="mg">
+   <div>
+   <small>MID</small>
+   <b id="hmid">
+   </b>
+   </div>
+   <div>
+   <small>TID</small>
+   <b id="htid">
+   </b>
+   </div>
+   <div>
+   <small>Batch</small>
+   <b id="hb">
+   </b>
+   </div>
+   </div>
+   </div>
+ <div class="grid">
+  <button class="tile" data-a="SALE"><span class="i">shopping_cart_checkout</span>Sale</button>
+  <button class="tile" data-a="REFUND"><span class="i">undo</span>Refund</button>
+  <button class="tile" data-a="VOID"><span class="i">block</span>Void</button>
+  <button class="tile" data-a="SETTLE"><span class="i">inventory_2</span>Settlement</button>
+  <button class="tile" data-a="HIST"><span class="i">receipt_long</span>History</button>
+  <button class="tile" data-a="BAL"><span class="i">account_balance_wallet</span>Balance Inquiry</button>
+ </div>
+ <div class="rdr">
+   <span class="i" style="font-size:20px">sensors</span>Plug the RFID reader and tap a card when prompted</div>
+</section>
+<section class="v f" id="amt">
+ <div class="ad"><small id="at">SALE</small><div class="av"><span>PKR</span><b id="av">0.00</b></div>
+  <div class="qy" id="qy">
+    <span>Bulk transactions (same card)</span>
+    <input id="qn" type="number" inputmode="numeric" min="1" max="200" value="1">
+    </div>
+    </div>
+ <div class="kp">
+  <button data-k="1">1</button>
+    <button data-k="2">2</button>
+    <button data-k="3">3</button>
+    <button class="x" data-k="x">
+    <span class="i">backspace</span>
+    </button>
+  <button data-k="4">4</button>
+    <button data-k="5">5</button>
+    <button data-k="6">6</button>
+    <button class="c" data-k="c">CANCEL</button>
+  <button data-k="7">7</button>
+    <button data-k="8">8</button>
+    <button data-k="9">9</button>
+    <button class="e" data-k="e">ENTER</button>
+  <button data-k="00">00</button><button data-k="0">0</button><button data-k="000">000</button>
+ </div>
+</section>
+<section class="v f" id="tp">
+ <div class="ad" id="tab"><small id="tt"></small><div class="av"><span>PKR</span><b id="ta"></b></div></div>
+ <div class="cen">
+   <div class="nfcb">
+   <span class="i">nfc</span>
+   </div>
+   <h2>Present Card</h2>
+   <p>Tap the card on the RFID reader</p>
+   </div>
+ <div class="bt"><button class="btn r" id="tcx"><span class="i">close</span>Cancel</button></div>
+</section>
+<section class="v f" id="pr">
+  <div class="cen" style="margin-top:40px">
+  <div id="pring">
+  </div>
+  <h2 id="pm">Connecting…</h2>
+  <div class="steps" id="ps">
+  </div>
+  </div>
+  </section>
+<section class="v f" id="rs">
+  <div class="cen">
+  <div class="big" id="ri">
+  </div>
+  <h2 id="rt">
+  </h2>
+  <p id="rsub">
+  </p>
+  </div>
+  <div class="rw" style="padding:0 14px" id="rr">
+  </div>
+  <div class="bt" id="rb">
+  </div>
+  </section>
+<section class="v" id="rcv">
+  <div class="paper" id="rcp">
+  </div>
+  <div class="bt" id="rcb" style="padding:14px 0 0">
+  </div>
+  </section>
+<section class="v" id="vd"><div class="card" id="vl"></div></section>
+<section class="v" id="se"><div class="card" id="sb"></div></section>
+<section class="v" id="hi"><div class="card" id="hl"></div></section>
+<section class="v" id="cd">
+ <button class="btn" id="creg">
+   <span class="i">add_card</span>Register card</button>
+   <div style="height:14px">
+   </div>
+ <div class="card" id="cl"></div>
+</section>
+<section class="v" id="sv">
+ <div class="card"><h3 id="sname">Server</h3>
+  <div class="sw"><b>Server power<small id="spw"></small></b><button class="tg" id="tgp"></button></div>
+  <div class="sw">
+    <b>Network access<small>Off = POS cannot connect</small>
+    </b>
+    <button class="tg" id="tgn">
+    </button>
+    </div>
+  <small id="host" style="display:block;color:var(--m);font-size:12px;margin-top:8px"></small></div>
+ <div class="card"><h3>Live resources</h3>
+  <div class="bar">
+    <div>
+    <span>CPU</span>
+    <span id="vc">
+    </span>
+    </div>
+    <div class="trk">
+    <i id="bc">
+    </i>
+    </div>
+    </div>
+  <div class="bar">
+    <div>
+    <span>RAM</span>
+    <span id="vr">
+    </span>
+    </div>
+    <div class="trk">
+    <i id="br">
+    </i>
+    </div>
+    </div>
+  <div class="bar">
+    <div>
+    <span>Disk</span>
+    <span id="vd2">
+    </span>
+    </div>
+    <div class="trk">
+    <i id="bd">
+    </i>
+    </div>
+    </div>
+  <div class="st4">
+    <div>Queue<b id="mq">
+    </b>
+    </div>
+    <div>In flight<b id="mf">
+    </b>
+    </div>
+    <div>Served<b id="ms">
+    </b>
+    </div>
+    <div>Rejected<b id="mj">
+    </b>
+    </div>
+    <div>Avg latency<b id="ml">
+    </b>
+    </div>
+    <div>Uptime<b id="mu">
+    </b>
+    </div>
+    </div>
+    </div>
+ <div class="card"><h3>Server configuration</h3><div class="fg" id="sf"></div>
+  <label>Accepted cards</label><div class="chips" id="acc"></div><div class="msg no" id="sm"></div>
+  <button class="btn" id="sap"><span class="i">restart_alt</span>Apply &amp; restart server</button></div>
+ <div class="card"><h3>Server log</h3><div class="logs" id="lg"></div></div>
+</section>
+<section class="v" id="st">
+ <div class="card">
+   <h3>Merchant details</h3>
+   <label>Merchant name (shown on home and receipts)</label>
+   <input id="cm1" placeholder="e.g. Al-Madina General Store">
+   <label>Address / city (on receipt)</label>
+   <input id="cm4" placeholder="Shop address, city">
+   <div class="fg">
+   <div>
+   <label>MID</label>
+   <input id="cm2" inputmode="numeric" style="margin:0">
+   </div>
+   <div>
+   <label>TID</label>
+   <input id="cm3" style="margin:0">
+   </div>
+   </div>
+   </div>
+ <div class="card">
+   <h3>Gemini risk check</h3>
+   <label>API key</label>
+   <input id="key" type="password" autocomplete="off" placeholder="Paste Gemini API key">
+   <label>Model</label>
+   <input id="model" autocomplete="off">
+   <select id="msel" style="display:none"></select>
+   <button class="btn o" id="kf" style="margin-bottom:12px"><span class="i">list</span>Fetch available models</button>
+  <div class="msg" id="km">
+    </div>
+    <button class="btn" id="kt">
+    <span class="i">wifi_tethering</span>Test connection &amp; save</button>
+  <button class="btn o" id="kr" style="margin-top:10px">Remove key</button></div>
+ <div class="card"><h3>Data</h3><button class="btn r" id="rst">Reset all data</button></div>
+</section>
+</main>
+<nav id="nv">
+  <button data-s="home">
+  <span class="i">home</span>Home</button>
+  <button data-s="cd">
+  <span class="i">credit_card</span>Cards</button>
+  <button data-s="sv">
+  <span class="i">dns</span>Server</button>
+  <button data-s="st">
+  <span class="i">settings</span>Settings</button>
+  </nav>
+<div class="sh" id="sh"><div id="shc"></div></div>
+<input id="rdi" inputmode="none" autocomplete="off"><div id="toast"></div>
+</div>
+<noscript><div style="padding:20px;font-family:sans-serif">JavaScript is disabled. FastBank POS needs JavaScript.</div></noscript>
+<script>
+  // Shows any script error on screen so problems on a hosted copy are easy to see
+  function showErr(msg) {
+    var d = document.getElementById('errbox');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'errbox';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#D93025;color:#fff;padding:10px 12px;border-radius:8px;font:13px Roboto,sans-serif';
+      document.body.appendChild(d);
+    }
+    d.textContent = 'Error: ' + msg;
+  }
+  window.addEventListener('error', function (e) { showErr(e.message + ' (line ' + e.lineno + ')'); });
+  window.addEventListener('unhandledrejection', function (e) { showErr(e.reason && e.reason.message || e.reason); });
+</script>
+<script>
+/*
+ * FastBank POS - single file app
+ * Sections: helpers, server engine, RFID reader, navigation,
+ *           sale/refund flow, lists, cards, settings.
+ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mny = p => {
+    return (p / 100).toLocaleString('en-PK', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+};
+const DEF = () => {
+    return {
+        cfg: {
+            merchant: 'My Merchant Store',
+            addr: '',
+            mid: '000123456789',
+            tid: 'FB000001',
+            key: '',
+            model: 'gemini-3.5-flash',
+            models: []
+        },
+        srv: {
+            on: true,
+            net: true,
+            name: 'FB-SWITCH-01',
+            cores: 4,
+            ram: 512,
+            base: 96,
+            per: 3,
+            disk: 5,
+            qmax: 128,
+            ms: 120,
+            timeout: 8000,
+            min: 100,
+            max: 50000000,
+            acc: {
+                Visa: 1,
+                Mastercard: 1,
+                UnionPay: 1,
+                PayPak: 1,
+                '1LINK': 1,
+                FastBank: 1
+            }
+        },
+        cards: [],
+        txns: [],
+        batch: 1,
+        stan: 1
+    };
+};
+let S = DEF();
+try {
+    const L = JSON.parse(localStorage.getItem('fbpos2'));
+    if (L) {
+        S = Object.assign(S, L);
+        S.srv = Object.assign(DEF().srv, L.srv);
+        S.cfg = Object.assign(DEF().cfg, L.cfg);
+    }
+}
+catch (e) { }
+const save = () => { try {
+    localStorage.setItem('fbpos2', JSON.stringify(S));
+}
+catch (e) {
+    toast('Disk full: cannot save data');
+} };
+class E extends Error {
+}
+class D extends Error {
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 2600); }
+const ring = () => {
+    return '<div class="ring">' + Array.from({ length: 10 }, (_, i) => {
+        return `<span style="transform:rotate(${i * 36}deg) translateY(-28px);animation-delay:${(-.8 + i * .08).toFixed(2)}s">
+            </span>`;
+    }).join('') + '</div>';
+};
+const ld = m => `<div class="cen" style="padding:22px">${ring()}<p>${m}</p></div>`;
+/* ================= SERVER ENGINE ================= */
+const SV = {
+    q: [],
+    run: 0,
+    total: 0,
+    rej: 0,
+    lat: [],
+    t0: Date.now(),
+    cpu: 0,
+    boot: false,
+    logs: []
+};
+const used = () => S.srv.base + (SV.q.length + SV.run) * S.srv.per;
+function log(m) { SV.logs.unshift(new Date().toLocaleTimeString() + '  ' + m); SV.logs.length = 40; $('#lg').innerHTML = SV.logs.map(x => `<div>${x}</div>`).join(''); }
+function call(type, p = {}) {
+    return new Promise((res, rej) => {
+        const s = S.srv;
+        if (!s.net) {
+            log('POS blocked: network restricted');
+            return setTimeout(() => {
+                return rej(new E('Connectivity error: POS cannot reach the server (network restricted).'));
+            }, 900);
+        }
+        if (!s.on || SV.boot) {
+            log('POS request timed out: server down');
+            return setTimeout(() => {
+                return rej(new E('Server unreachable: connection timed out. The server is down.'));
+            }, Math.min(s.timeout, 4000));
+        }
+        if (SV.q.length >= s.qmax || used() + s.per > s.ram) {
+            SV.rej++;
+            const m = `RAM ${used()}/${s.ram} MB, queue ${SV.q.length}/${s.qmax}`;
+            log('503 rejected: ' + m);
+            return rej(new E('503 Server overloaded (' + m + '). Transaction dismissed.'));
+        }
+        const j = {
+            type,
+            p,
+            res,
+            rej,
+            t: performance.now(),
+            dead: false
+        };
+        j.to = setTimeout(() => { j.dead = true; SV.q = SV.q.filter(x => x !== j); log('504 timeout on ' + type); rej(new E(`504 Gateway timeout: no response from server within ${s.timeout / 1000}s.`)); }, s.timeout);
+        SV.q.push(j);
+        p.on && p.on(`Queued on server (position ${SV.q.length})…`);
+        pump();
+    });
+}
+function pump() { while (SV.run < S.srv.cores && SV.q.length && S.srv.on && !SV.boot) {
+    const j = SV.q.shift();
+    SV.run++;
+    work(j);
+} }
+async function work(j) {
+    const s = S.srv;
+    try {
+        const d = s.ms * (1 + Math.max(0, used() / s.ram - .7) * 3);
+        j.p.on && j.p.on('Server processing…');
+        await sleep(d / 2);
+        if (!S.srv.on)
+            throw new E('Server went down while processing.');
+        j.p.on && j.p.on('Server → Account: verifying…');
+        const r = j.dead ? null : await H[j.type](j.p, j);
+        await sleep(d / 2);
+        j.p.on && j.p.on('Server → POS: confirmation…');
+        if (!j.dead) {
+            clearTimeout(j.to);
+            j.res(r);
+        }
+    }
+    catch (e) {
+        if (!j.dead) {
+            clearTimeout(j.to);
+            j.rej(e instanceof E ? e : new E(e.message));
+        }
+    }
+    finally {
+        SV.run--;
+        SV.total++;
+        SV.lat.push(performance.now() - j.t);
+        if (SV.lat.length > 50)
+            SV.lat.shift();
+        pump();
+    }
+}
+async function gem(k, m, p) {
+    let r;
+    let j;
+    try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': k
+            },
+            body: JSON.stringify({ contents: [{ parts: [{ text: p }] }] })
+        });
+    }
+    catch (e) {
+        throw new E('Server could not reach Gemini API (network error).');
+    }
+    j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+        const err = new E(`Gemini API ${r.status} ${j.error?.status || ''}: ${j.error?.message || r.statusText}`);
+        err.code = r.status;
+        throw err;
+    }
+    const t = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('').trim();
+    if (!t)
+        throw new E('Gemini API returned an empty response.');
+    return t;
+}
+// ---- Gemini: model list and automatic fallback when a model is busy ----
+function gemRetry(e) {
+  return [429, 500, 502, 503, 504].includes(e.code) || /overload|high demand|unavailable|try again|quota/i.test(e.message);
+}
+async function gemModels(k) {
+  let r, j;
+  try {
+    r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': k } });
+  } catch (e) {
+    throw new E('Server could not reach Gemini API (network error).');
+  }
+  j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new E(`Gemini API ${r.status} ${j.error?.status || ''}: ${j.error?.message || r.statusText}`);
+  const skip = /embed|tts|image|imagen|veo|live|aqa|audio|robotics|computer-use|vision/i;
+  const rank = id => /flash-lite/.test(id) ? 0 : /flash/.test(id) ? 1 : /gemma/.test(id) ? 3 : 2;
+  const list = (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace('models/', ''))
+    .filter(id => /^(gemini|gemma)/.test(id) && !skip.test(id));
+  list.sort((a, b) => rank(a) - rank(b) || b.localeCompare(a));
+  if (!list.length) throw new E('No usable text models returned for this key.');
+  return list;
+}
+async function gemRun(k, pref, prompt) {
+  const order = [pref, ...(S.cfg.models || []).filter(x => x !== pref)].slice(0, 6);
+  let last;
+  for (const m of order) {
+    try {
+      return { text: await gem(k, m, prompt), model: m };
+    } catch (e) {
+      last = e;
+      if (!(gemRetry(e) || e.code === 404)) throw e;
+      log(`Gemini ${m} busy or unavailable, trying next model`);
+    }
+  }
+  if (order.length === 1 && gemRetry(last)) {
+    await sleep(1500);
+    try { return { text: await gem(k, order[0], prompt), model: order[0] }; } catch (e) { last = e; }
+  }
+  throw new E('All Gemini models busy or unavailable. Last error: ' + last.message);
+}
+function mk(type, p, c) { const id = String(S.stan++).padStart(6, '0'); return {
+    id,
+    rrn: String(Date.now()).slice(-8) + id.slice(-4),
+    type,
+    uid: p.uid,
+    last: p.uid.slice(-4),
+    scheme: c ? c.scheme : '—',
+    amt: p.amt,
+    t: Date.now(),
+    batch: S.batch,
+    settled: false,
+    status: 'APPROVED',
+    auth: String(100000 + Math.floor(Math.random() * 900000))
+}; }
+function fin(t, why) { if (why) {
+    t.status = 'DECLINED';
+    t.why = why;
+    t.auth = '—';
+} S.txns.unshift(t); save(); log(`${t.type} #${t.id} ${t.status}${why ? ' – ' + why : ''}`); return t; }
+async function tx(type, p, j, fn) {
+    const c = S.cards.find(x => x.uid === p.uid);
+    const t = mk(type, p, c);
+    const s = S.srv;
+    try {
+        if (!c)
+            throw new D('Card not registered');
+        if (!s.acc[c.scheme])
+            throw new D(c.scheme + ' cards not accepted');
+        if (p.amt < s.min || p.amt > s.max)
+            throw new D(`Amount outside limits (PKR ${mny(s.min)} – ${mny(s.max)})`);
+        await fn(c);
+    }
+    catch (e) {
+        if (e instanceof D)
+            return fin(t, e.message);
+        throw e;
+    }
+    return fin(t);
+}
+const H = {
+    ping: () => ({ ok: 1 }),
+    gemtest: async (p) => {
+        if (!(S.cfg.models || []).length) {
+            try { S.cfg.models = await gemModels(p.k); } catch (e) { }
+        }
+        const r = await gemRun(p.k, p.m, 'Reply with the single word OK');
+        return { ok: 1, model: r.model };
+    },
+    gemmodels: async (p) => ({ list: await gemModels(p.k) }),
+    sale: (p, j) => {
+        return tx('SALE', p, j, async (c) => {
+            if (p.risk && S.cfg.key) {
+                const r = (await gemRun(S.cfg.key, S.cfg.model, `You are a bank fraud engine. Card scheme ${c.scheme}, amount PKR ${p.amt / 100}, merchant POS terminal. Reply with exactly APPROVE or DECLINE, then a short reason.`)).text;
+                if (j.dead)
+                    throw new E('Aborted');
+                if (/^\W*DECLINE/i.test(r))
+                    throw new D('Risk check: ' + r.replace(/^\W*DECLINE\W*/i, '').slice(0, 100));
+            }
+            if (c.bal < p.amt)
+                throw new D('Insufficient funds');
+            c.bal -= p.amt;
+        });
+    },
+    refund: (p, j) => {
+        return tx('REFUND', p, j, async (c) => {
+            const net = S.txns.filter(t => t.uid === p.uid && t.status === 'APPROVED').reduce((a, t) => a + (t.type === 'SALE' ? t.amt : t.type === 'REFUND' ? -t.amt : 0), 0);
+            if (p.amt > net)
+                throw new D('Refund exceeds net sales on this card');
+            c.bal += p.amt;
+        });
+    },
+    void: async (p) => {
+        const o = S.txns.find(x => x.id === p.id);
+        if (!o || o.settled || o.status !== 'APPROVED' || !['SALE', 'REFUND'].includes(o.type))
+            throw new E('Transaction cannot be voided (settled or already voided).');
+        const c = S.cards.find(x => x.uid === o.uid);
+        if (!c)
+            throw new E('Account not found.');
+        if (o.type === 'SALE')
+            c.bal += o.amt;
+        else {
+            if (c.bal < o.amt)
+                throw new E('Insufficient balance to reverse refund.');
+            c.bal -= o.amt;
+        }
+        o.status = 'VOIDED';
+        const t = mk('VOID', {
+            uid: o.uid,
+            amt: o.amt
+        }, c);
+        t.ref = o.id;
+        return fin(t);
+    },
+    bal: p => { const c = S.cards.find(x => x.uid === p.uid); return c ? {
+        name: c.name,
+        bal: c.bal,
+        scheme: c.scheme
+    } : { err: 'Card not registered' }; },
+    hist: () => S.txns.slice(0, 100).map(t => ({ ...t })),
+    batch: p => {
+        const it = S.txns.filter(t => !t.settled && t.batch === S.batch);
+        const ap = it.filter(t => t.status === 'APPROVED');
+        const sum = ty => ap.filter(t => t.type === ty);
+        const r = {
+            no: S.batch,
+            sc: sum('SALE').length,
+            sa: sum('SALE').reduce((a, t) => a + t.amt, 0),
+            rc: sum('REFUND').length,
+            ra: sum('REFUND').reduce((a, t) => a + t.amt, 0),
+            vc: it.filter(t => t.status === 'VOIDED').length,
+            dc: it.filter(t => t.status === 'DECLINED').length
+        };
+        r.net = r.sa - r.ra;
+        if (p.close) {
+            it.forEach(t => t.settled = true);
+            S.batch++;
+            save();
+            log(`Batch ${r.no} settled`);
+        }
+        return r;
+    }
+};
+/* server control */
+function stopSrv() { S.srv.on = false; SV.q.forEach(j => { clearTimeout(j.to); j.rej(new E('Server stopped.')); }); SV.q = []; log('Server stopped'); save(); }
+async function bootSrv() { SV.boot = true; log('Server starting…'); refresh(); await sleep(1500); SV.boot = false; S.srv.on = true; SV.t0 = Date.now(); log('Server online'); save(); pump(); }
+function refresh() {
+    const s = S.srv;
+    const on = s.on && !SV.boot;
+    SV.cpu = SV.cpu * .5 + (on ? SV.run / s.cores * 100 : 0) * .5;
+    $('#sd').className = on && s.net ? 'on' : '';
+    $('#sd').textContent = !s.net ? 'Restricted' : SV.boot ? 'Starting' : on ? 'Online' : 'Offline';
+    if (!$('#sv').classList.contains('a'))
+        return;
+    const u = on ? used() : 0;
+    const dk = JSON.stringify(S).length;
+    const dp = dk / (s.disk * 1048576) * 100;
+    const cp = Math.round(SV.cpu);
+    const rp = Math.round(u / s.ram * 100);
+    const bar = (id, v) => { $('#b' + id).style.width = Math.min(100, v) + '%'; $('#b' + id).style.background = v >= 85 ? 'var(--r)' : v >= 70 ? '#E8A317' : 'var(--g)'; };
+    $('#vc').textContent = `${cp}%  (${on ? SV.run : 0}/${s.cores} cores)`;
+    bar('c', cp);
+    $('#vr').textContent = `${u} / ${s.ram} MB`;
+    bar('r', rp);
+    $('#vd2').textContent = `${(dk / 1024).toFixed(1)} KB / ${s.disk} MB`;
+    bar('d', dp);
+    $('#mq').textContent = SV.q.length;
+    $('#mf').textContent = SV.run;
+    $('#ms').textContent = SV.total;
+    $('#mj').textContent = SV.rej;
+    $('#ml').textContent = SV.lat.length ? Math.round(SV.lat.reduce((a, b) => a + b, 0) / SV.lat.length) + ' ms' : '—';
+    const up = on ? Math.floor((Date.now() - SV.t0) / 1000) : 0;
+    $('#mu').textContent = Math.floor(up / 60) + 'm ' + up % 60 + 's';
+    $('#spw').textContent = SV.boot ? 'Starting…' : s.on ? 'Running' : 'Stopped';
+    $('#tgp').classList.toggle('on', on);
+    $('#tgn').classList.toggle('on', s.net);
+}
+setInterval(refresh, 500);
+$('#tgp').onclick = () => { if (SV.boot)
+    return; S.srv.on ? stopSrv() : bootSrv(); refresh(); };
+$('#tgn').onclick = () => { S.srv.net = !S.srv.net; log(S.srv.net ? 'Network restored' : 'Network access restricted'); save(); refresh(); };
+const FL = [
+    ['cores', 'CPU cores'],
+    ['ram', 'RAM total (MB)'],
+    ['base', 'Base RAM (MB)'],
+    ['per', 'RAM / request (MB)'],
+    ['disk', 'Disk (MB)'],
+    ['qmax', 'Queue limit'],
+    ['ms', 'Service time (ms)'],
+    ['timeout', 'POS timeout (ms)'],
+    ['min', 'Min amount (PKR)'],
+    ['max', 'Max amount (PKR)']
+];
+function vSrv() {
+    go('sv', 'Server', null, 1);
+    const s = S.srv;
+    $('#sname').textContent = 'Server · ' + s.name;
+    $('#host').textContent = `Host: ${navigator.hardwareConcurrency || '?'} logical cores` + (navigator.deviceMemory ? `, ${navigator.deviceMemory} GB RAM` : '');
+    $('#sf').innerHTML = FL.map(f => {
+        return `<div>
+            <label>${f[1]}</label>
+            <input data-f="${f[0]}" type="number" inputmode="numeric" min="1" value="${['min', 'max'].includes(f[0]) ? s[f[0]] / 100 : s[f[0]]}">
+            </div>`;
+    }).join('');
+    $('#acc').innerHTML = Object.keys(s.acc).map(k => `<button class="chip ${s.acc[k] ? 'on' : ''}" data-k="${k}">${k}</button>`).join('');
+    $$('#acc .chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); });
+    refresh();
+}
+$('#sap').onclick = async () => {
+    const n = {};
+    const m = $('#sm');
+    for (const f of FL) {
+        const v = +$(`[data-f=${f[0]}]`).value;
+        if (!(v >= 1))
+            return m.textContent = `${f[1]} must be 1 or more.`;
+        n[f[0]] = ['min', 'max'].includes(f[0]) ? Math.round(v * 100) : Math.round(v);
+    }
+    if (n.base + n.per > n.ram)
+        return m.textContent = 'Base RAM + one request exceeds total RAM.';
+    if (n.min > n.max)
+        return m.textContent = 'Minimum cannot exceed maximum.';
+    m.textContent = '';
+    Object.assign(S.srv, n);
+    $$('#acc .chip').forEach(c => S.srv.acc[c.dataset.k] = c.classList.contains('on') ? 1 : 0);
+    save();
+    stopSrv();
+    await bootSrv();
+    toast('Server restarted with new configuration');
+};
+let want = null;
+let rt;
+const rd = $('#rdi');
+function listen(cb) { want = cb; rd.value = ''; rd.focus(); }
+function stopL() { want = null; rd.value = ''; rd.blur(); }
+function got() { if (!want)
+    return; const v = rd.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); rd.value = ''; if (v.length >= 4) {
+    const f = want;
+    want = null;
+    f(v);
+} }
+rd.addEventListener('keydown', e => { if (e.key === 'Enter') {
+    e.preventDefault();
+    clearTimeout(rt);
+    got();
+} });
+rd.addEventListener('input', () => { clearTimeout(rt); rt = setTimeout(got, 250); });
+rd.addEventListener('blur', () => { if (want)
+    setTimeout(() => want && rd.focus(), 40); });
+document.addEventListener('click', () => { if (want)
+    rd.focus(); });
+/* ================= NAVIGATION ================= */
+let backF = null;
+function go(id, title, back, nav) {
+    $$('.v').forEach(v => v.classList.toggle('a', v.id === id));
+    $('#ht').textContent = title;
+    backF = back || null;
+    $('#bk').style.visibility = back ? 'visible' : 'hidden';
+    $('#nv').style.display = nav ? 'flex' : 'none';
+    $$('#nv button').forEach(b => b.classList.toggle('a', b.dataset.s === id));
+    if (id !== 'tp')
+        stopL();
+    $$('.v.a').forEach(v => v.scrollTop = 0);
+}
+$('#bk').onclick = () => backF && backF();
+const home = () => { go('home', S.cfg.merchant.trim() || 'FastBank POS', null, 1); $('#hm').textContent = S.cfg.merchant.trim() || 'Set merchant name in Settings'; $('#hmid').textContent = S.cfg.mid; $('#htid').textContent = S.cfg.tid; $('#hb').textContent = String(S.batch).padStart(3, '0'); };
+$$('#nv button').forEach(b => b.onclick = () => ({
+    home,
+    cd: vCards,
+    sv: vSrv,
+    st: vSet
+})[b.dataset.s]());
+$$('.tile').forEach(t => {
+    return t.onclick = () => {
+        return ({
+            SALE: () => amtV('SALE'),
+            REFUND: () => amtV('REFUND'),
+            VOID: vVoid,
+            SETTLE: vSettle,
+            HIST: vHist,
+            BAL: () => { F = { type: 'BAL' }; toTap(); }
+        })[t.dataset.a]();
+    };
+});
+/* ================= AMOUNT / TAP / PROCESS ================= */
+let F = {};
+function amtV(type) { F = {
+    type,
+    d: ''
+}; $('#at').textContent = type; $('#qy').style.display = type === 'SALE' ? 'flex' : 'none'; $('#qn').value = 1; $('#av').textContent = '0.00'; go('amt', type === 'SALE' ? 'Sale' : 'Refund', home); }
+$$('.kp button').forEach(b => {
+    return b.onclick = () => {
+        const k = b.dataset.k;
+        if (k === 'c')
+            return home();
+        if (k === 'e') {
+            const a = +F.d;
+            if (!a)
+                return toast('Enter an amount');
+            F.amt = a;
+            F.qty = F.type === 'SALE' ? Math.min(200, Math.max(1, Math.round(+$('#qn').value || 1))) : 1;
+            return toTap();
+        }
+        if (k === 'x')
+            F.d = F.d.slice(0, -1);
+        else if (F.d.length + k.length <= 10)
+            F.d = (F.d + k).replace(/^0+/, '');
+        $('#av').textContent = mny(+F.d || 0);
+    };
+});
+function toTap() {
+    const b = F.type === 'BAL';
+    $('#tab').style.display = b ? 'none' : 'block';
+    $('#tt').textContent = F.type + (F.qty > 1 ? ` × ${F.qty}` : '');
+    $('#ta').textContent = b ? '' : mny(F.amt * F.qty);
+    go('tp', b ? 'Balance Inquiry' : 'Present Card', b ? home : () => go('amt', F.type === 'SALE' ? 'Sale' : 'Refund', home));
+    listen(run);
+}
+$('#tcx').onclick = home;
+async function run(uid) {
+    const { type, amt, qty } = F;
+    go('pr', 'Processing', null);
+    $('#pring').innerHTML = ring();
+    const on = m => { $('#pm').textContent = m; };
+    on('Connecting…');
+    $('#ps').innerHTML = '';
+    const t0 = performance.now();
+    try {
+        await call('ping');
+        $('#ps').innerHTML = '<div><span class="i">check_circle</span>POS connected to server</div>';
+        if (type === 'BAL') {
+            on('Requesting balance…');
+            const r = await call('bal', {
+                uid,
+                on
+            });
+            return r.err ? res(false, 'Declined', r.err, [], [['Done', 'g', home]]) : res(true, 'Balance', r.name, [['Card', r.scheme + ' •••• ' + uid.slice(-4)], ['Available balance', 'PKR ' + mny(r.bal)]], [['Done', 'g', home]]);
+        }
+        const n = type === 'SALE' ? qty : 1;
+        on(n > 1 ? `Sending ${n} transactions to server…` : 'Sending request to server…');
+        const rs = await Promise.allSettled(Array.from({ length: n }, (_, i) => call(type.toLowerCase(), {
+            uid,
+            amt,
+            risk: i === 0,
+            on: i === 0 ? on : null
+        })));
+        const ok = rs.filter(r => r.status === 'fulfilled' && r.value.status === 'APPROVED').map(r => r.value);
+        const dc = rs.filter(r => r.status === 'fulfilled' && r.value.status !== 'APPROVED').map(r => r.value);
+        const er = rs.filter(r => r.status === 'rejected');
+        const ms = Math.round(performance.now() - t0);
+        if (n === 1) {
+            if (er.length)
+                throw er[0].reason;
+            const t = rs[0].value;
+            const rc = ['Receipt', '', () => showRc(t)];
+            return t.status === 'APPROVED' ? res(true, 'Approved', 'PKR ' + mny(amt), [
+                ['Type', type],
+                ['Card', t.scheme + ' •••• ' + t.last],
+                ['Invoice', t.id],
+                ['Auth code', t.auth],
+                ['Time', ms + ' ms']
+            ], [rc, ['Done', 'g', home]])
+                : res(false, 'Declined', t.why, [['Amount', 'PKR ' + mny(amt)], ['Card', t.scheme + ' •••• ' + t.last]], [rc, ['Retry', '', toTap], ['Done', 'g', home]]);
+        }
+        const why = {};
+        dc.forEach(t => why[t.why] = (why[t.why] || 0) + 1);
+        er.forEach(e => {
+            return why[e.reason.message.slice(0, 60)] = (why[e.reason.message.slice(0, 60)] || 0) + 1;
+        });
+        res(ok.length === n, `${ok.length} of ${n} approved`, 'Bulk ' + type.toLowerCase(), [
+            ['Approved total', 'PKR ' + mny(ok.length * amt)],
+            ['Declined', dc.length],
+            ['Failed / dismissed', er.length],
+            ...Object.entries(why).map(([k, v]) => [k, v]),
+            ['Server time', ms + ' ms']
+        ], [['Done', 'g', home]]);
+    }
+    catch (e) {
+        res(false, 'Communication error', e.message, [], [['Retry', '', toTap], ['Done', 'g', home]]);
+    }
+}
+function res(ok, title, sub, rows, acts) {
+    go('rs', 'Result', null);
+    $('#ri').className = 'big ' + (ok ? 'g' : 'r');
+    $('#ri').innerHTML = `<span class="i">${ok ? 'check' : 'close'}</span>`;
+    $('#rt').textContent = title;
+    $('#rsub').textContent = sub;
+    $('#rr').innerHTML = rows.map(r => `<div class="r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+    $('#rb').innerHTML = '';
+    acts.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + a[1]; b.textContent = a[0]; b.onclick = a[2]; $('#rb').appendChild(b); });
+}
+function showRc(t, back, cp = 'MERCHANT') {
+    const d = new Date(t.t);
+    const R = (a, b) => `<div class="rr"><span>${a}</span><em></em><b>${b}</b></div>`;
+    const ok = t.status === 'APPROVED';
+    const dt = d.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    }).toUpperCase();
+    const tm = d.toLocaleTimeString('en-GB');
+    $('#rcp').innerHTML = `<div class="rh">
+        <span class="i">account_balance</span>
+        <b>FASTBANK LIMITED</b>
+        <div>${S.cfg.merchant}</div>${S.cfg.addr ? `<div>${S.cfg.addr}</div>` : ''}<small>MID ${S.cfg.mid} · TID ${S.cfg.tid}</small>
+        </div>
+ <div class="stamp ${ok ? 'ok' : 'no'}">${t.status}</div><div class="dl"></div>${R('DATE', dt)}${R('TIME', tm)}${R('TYPE', t.type)}<div class="dl"></div>
+ ${R('CARD', t.scheme)}${R('CARD NO', '**** **** ' + t.last)}<div class="dl"></div>
+ ${R('INVOICE', t.id)}${R('RRN', t.rrn)}${R('AUTH CODE', t.auth)}${R('BATCH', String(t.batch).padStart(3, '0'))}${t.ref ? R('REF INVOICE', t.ref) : ''}${t.why ? R('REASON', t.why) : ''}<div class="dl"></div>
+ <div class="tot"><span>${t.type === 'SALE' ? 'TOTAL' : t.type}</span><b>PKR ${mny(t.amt)}</b></div><div class="dl"></div>
+ <div class="ft">*** ${cp} COPY ***<br>${ok ? 'Thank you for your business<br>' : ''}${cp === 'CUSTOMER' ? 'Please retain for your records' : 'Signature not required'}</div>`;
+    go('rcv', 'Receipt', back || home);
+    $('#rcb').innerHTML = '';
+    [['Print', 'o', () => window.print()], [cp === 'MERCHANT' ? 'Customer copy' : 'Merchant copy', 'o', () => showRc(t, back, cp === 'MERCHANT' ? 'CUSTOMER' : 'MERCHANT')], ['Done', 'g', home]].forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + a[1]; b.textContent = a[0]; b.onclick = a[2]; $('#rcb').appendChild(b); });
+}
+/* ================= LISTS ================= */
+const ICO = {
+    SALE: 'shopping_cart_checkout',
+    REFUND: 'undo',
+    VOID: 'block'
+};
+const row = t => {
+    return `<div class="li" data-id="${t.id}">
+        <div class="ic">
+        <span class="i">${ICO[t.type]}</span>
+        </div>
+        <div class="x">
+        <b>${t.type} · ${t.scheme} •••• ${t.last}</b>
+        <small>#${t.id} · ${new Date(t.t).toLocaleString()}</small>
+        </div>
+        <div class="am">${mny(t.amt)}<small class="${t.status === 'APPROVED' ? 'ok' : 'no'}">${t.status}</small>
+        </div>
+        </div>`;
+};
+async function listTx(el, filter, click) {
+    el.innerHTML = ld('Requesting server…');
+    try {
+        const a = (await call('hist')).filter(filter);
+        el.innerHTML = a.length ? a.map(row).join('') : '<div class="em">No transactions</div>';
+        $$('#' + el.id + ' .li').forEach(l => l.onclick = () => click(a.find(x => x.id === l.dataset.id)));
+    }
+    catch (e) {
+        el.innerHTML = `<div class="em">
+            <b class="no">${e.message}</b>
+            <br>
+            <br>
+            <button class="btn" id="rtr">Retry</button>
+            </div>`;
+        $('#rtr').onclick = () => listTx(el, filter, click);
+    }
+}
+function vHist() { go('hi', 'History', home); listTx($('#hl'), () => true, t => showRc(t, vHist)); }
+function vVoid() {
+    go('vd', 'Void', home);
+    listTx($('#vl'), t => !t.settled && t.status === 'APPROVED' && t.type !== 'VOID', t => {
+        $('#shc').innerHTML = `<b style="font-size:18px">Void ${t.type} #${t.id}?</b>
+            <p style="color:var(--m);margin:8px 0 16px">${t.scheme} •••• ${t.last} · PKR ${mny(t.amt)}</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn r" id="vn">Cancel</button>
+            <button class="btn g" id="vy">Confirm</button>
+            </div>`;
+        $('#sh').classList.add('a');
+        $('#vn').onclick = () => $('#sh').classList.remove('a');
+        $('#vy').onclick = async () => {
+            $('#sh').classList.remove('a');
+            go('pr', 'Processing', null);
+            $('#pring').innerHTML = ring();
+            $('#pm').textContent = 'Sending void to server…';
+            $('#ps').innerHTML = '';
+            try {
+                const r = await call('void', {
+                    id: t.id,
+                    on: m => $('#pm').textContent = m
+                });
+                res(true, 'Voided', 'Invoice #' + t.id, [['Amount', 'PKR ' + mny(t.amt)], ['Void invoice', r.id]], [['Receipt', '', () => showRc(r)], ['Done', 'g', home]]);
+            }
+            catch (e) {
+                res(false, 'Void failed', e.message, [], [['Done', 'g', home]]);
+            }
+        };
+    });
+}
+async function vSettle() {
+    go('se', 'Settlement', home);
+    const b = $('#sb');
+    b.innerHTML = ld('Requesting server…');
+    try {
+        const r = await call('batch', {});
+        b.innerHTML = `<h3>Batch ${String(r.no).padStart(3, '0')} · open</h3>
+            <div class="rw">
+            <div class="r">
+            <span>Sales (${r.sc})</span>
+            <b>PKR ${mny(r.sa)}</b>
+            </div>
+            <div class="r">
+            <span>Refunds (${r.rc})</span>
+            <b>PKR ${mny(r.ra)}</b>
+            </div>
+            <div class="r">
+            <span>Voided</span>
+            <b>${r.vc}</b>
+            </div>
+            <div class="r">
+            <span>Declined</span>
+            <b>${r.dc}</b>
+            </div>
+            <div class="r">
+            <span>
+            <b>Net total</b>
+            </span>
+            <b>PKR ${mny(r.net)}</b>
+            </div>
+            </div>
+            <button class="btn g" id="sgo" style="margin-top:14px">Settle batch</button>`;
+        $('#sgo').onclick = async () => { if (!r.sc && !r.rc)
+            return toast('Nothing to settle'); b.innerHTML = ld('Settling with server…'); try {
+            const c = await call('batch', { close: true });
+            res(true, 'Batch settled', 'Batch ' + String(c.no).padStart(3, '0') + ' closed', [['Sales', `${c.sc} · PKR ${mny(c.sa)}`], ['Refunds', `${c.rc} · PKR ${mny(c.ra)}`], ['Net', 'PKR ' + mny(c.net)]], [['Done', 'g', home]]);
+        }
+        catch (e) {
+            res(false, 'Settlement failed', e.message, [], [['Done', 'g', home]]);
+        } };
+    }
+    catch (e) {
+        b.innerHTML = `<div class="em"><b class="no">${e.message}</b></div>`;
+    }
+}
+/* ================= CARDS ================= */
+function vCards() {
+    go('cd', 'Cards', null, 1);
+    const c = $('#cl');
+    c.innerHTML = S.cards.length ? S.cards.map(x => {
+        return `<div class="li" data-id="${x.uid}">
+            <div class="ic">
+            <span class="i">credit_card</span>
+            </div>
+            <div class="x">
+            <b>${x.name}</b>
+            <small>${x.scheme} · UID •••• ${x.uid.slice(-4)}</small>
+            </div>
+            <div class="am">${mny(x.bal)}</div>
+            </div>`;
+    }).join('') : '<div class="em">No cards registered</div>';
+    $$('#cl .li').forEach(l => l.onclick = () => openCard(l.dataset.id));
+}
+const shut = () => { stopL(); $('#sh').classList.remove('a'); };
+$('#sh').onclick = e => { if (e.target.id === 'sh')
+    shut(); };
+$('#creg').onclick = () => {
+    $('#shc').innerHTML = `<div class="cen" style="padding:10px">${ring()}<h2 style="margin-top:0">Tap card on reader</h2>
+        <p>Waiting for the RFID reader…</p>
+        </div>
+        <button class="btn r" id="rcx">Cancel</button>`;
+    $('#sh').classList.add('a');
+    $('#rcx').onclick = shut;
+    listen(uid => {
+        if (S.cards.some(c => c.uid === uid)) {
+            toast('Card already registered');
+            return openCard(uid);
+        }
+        $('#shc').innerHTML = `<b style="font-size:18px">New card</b>
+            <p style="color:var(--m);margin:4px 0 14px">UID •••• ${uid.slice(-4)}</p>
+            <label>Card holder</label>
+            <input id="nn">
+            <label>Scheme</label>
+            <select id="ns">${Object.keys(S.srv.acc).map(k => `<option>${k}</option>`).join('')}</select>
+            <label>Opening balance (PKR)</label>
+            <input id="nb" type="number" inputmode="decimal" value="0">
+            <div class="msg no" id="nm">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn r" id="nx">Cancel</button>
+            <button class="btn g" id="ny">Save</button>
+            </div>`;
+        $('#nx').onclick = shut;
+        $('#ny').onclick = () => {
+            const n = $('#nn').value.trim();
+            const b = Math.round(parseFloat($('#nb').value || 0) * 100);
+            if (!n)
+                return $('#nm').textContent = 'Enter card holder name.';
+            if (!(b >= 0))
+                return $('#nm').textContent = 'Invalid balance.';
+            S.cards.push({
+                uid,
+                name: n,
+                scheme: $('#ns').value,
+                bal: b
+            });
+            save();
+            shut();
+            vCards();
+            toast('Card registered');
+        };
+    });
+};
+function openCard(uid) {
+    stopL();
+    const c = S.cards.find(x => x.uid === uid);
+    const tx = S.txns.filter(t => t.uid === uid).slice(0, 5);
+    $('#shc').innerHTML = `<b style="font-size:18px">${c.name}</b>
+        <div style="color:var(--m);font-size:13px">${c.scheme} · UID •••• ${uid.slice(-4)}</div>
+        <div style="font-size:30px;font-weight:500;margin:10px 0">PKR ${mny(c.bal)}</div>
+ <label>Amount (PKR)</label><input id="ba" type="number" inputmode="decimal"><div class="msg no" id="bm"></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn r" id="rb2">Remove</button><button class="btn g" id="ab">Add</button></div>
+ <h3 style="font-size:12px;color:var(--m);margin:16px 0 2px;text-transform:uppercase;font-weight:500">Recent transactions</h3>${tx.length ? tx.map(t => {
+        return `<div class="li">
+            <div class="x">
+            <b>${t.type} · ${mny(t.amt)}</b>
+            <small>#${t.id} · ${new Date(t.t).toLocaleString()}</small>
+            </div>
+            <small class="${t.status === 'APPROVED' ? 'ok' : 'no'}">${t.status}</small>
+            </div>`;
+    }).join('') : '<div class="em" style="padding:10px">No transactions</div>'}
+ <button class="btn o" id="xc" style="margin-top:12px">Close</button>
+     <button class="btn o" id="dc" style="margin-top:10px;color:var(--r)">Delete card</button>`;
+    $('#sh').classList.add('a');
+    const ch = s => { const v = Math.round(parseFloat($('#ba').value) * 100); if (!(v > 0))
+        return $('#bm').textContent = 'Enter a valid amount.'; if (s < 0 && v > c.bal)
+        return $('#bm').textContent = 'Cannot remove more than the balance.'; c.bal += s * v; save(); vCards(); openCard(uid); };
+    $('#ab').onclick = () => ch(1);
+    $('#rb2').onclick = () => ch(-1);
+    $('#xc').onclick = shut;
+    $('#dc').onclick = () => { if (confirm('Delete this card?')) {
+        S.cards = S.cards.filter(x => x.uid !== uid);
+        save();
+        shut();
+        vCards();
+    } };
+}
+/* ================= SETTINGS ================= */
+function vSet() { go('st', 'Settings', null, 1); $('#cm1').value = S.cfg.merchant; $('#cm2').value = S.cfg.mid; $('#cm3').value = S.cfg.tid; $('#cm4').value = S.cfg.addr || ''; $('#key').value = S.cfg.key; $('#model').value = S.cfg.model;
+    fillModels(); $('#km').style.color = 'var(--g)'; $('#km').textContent = S.cfg.key ? 'Key saved. Payments are risk-checked.' : ''; }
+[
+    ['#cm1', 'merchant'],
+    ['#cm2', 'mid'],
+    ['#cm3', 'tid'],
+    ['#cm4', 'addr']
+].forEach(([i, k]) => $(i).oninput = e => { S.cfg[k] = e.target.value; save(); });
+$('#kt').onclick = async () => {
+    const k = $('#key').value.trim();
+    const m = $('#model').value.trim();
+    const o = $('#km');
+    const b = $('#kt');
+    o.style.color = 'var(--m)';
+    if (!k || !m) {
+        o.style.color = 'var(--r)';
+        return o.textContent = 'Enter the API key and model.';
+    }
+    b.disabled = true;
+    o.textContent = 'POS → server → Gemini API…';
+    try {
+        const r = await call('gemtest', {
+            k,
+            m
+        });
+        S.cfg.key = k;
+        S.cfg.model = r.model;
+        save();
+        $('#model').value = r.model;
+        fillModels();
+        o.style.color = 'var(--g)';
+        o.textContent = r.model === m ? 'Connection successful. Key saved.' : `Connected using ${r.model} (${m} was busy or unavailable). Key saved.`;
+    }
+    catch (e) {
+        o.style.color = 'var(--r)';
+        o.textContent = e.message;
+    }
+    b.disabled = false;
+};
+function fillModels() {
+    const sel = $('#msel');
+    const ls = S.cfg.models || [];
+    sel.style.display = ls.length ? 'block' : 'none';
+    sel.innerHTML = ls.map(m => `<option ${m === S.cfg.model ? 'selected' : ''}>${m}</option>`).join('');
+}
+$('#msel').onchange = () => { $('#model').value = $('#msel').value; };
+$('#kf').onclick = async () => {
+    const k = $('#key').value.trim();
+    const o = $('#km');
+    if (!k) {
+        o.style.color = 'var(--r)';
+        return o.textContent = 'Enter the API key first.';
+    }
+    $('#kf').disabled = true;
+    o.style.color = 'var(--m)';
+    o.textContent = 'POS → server → Gemini model list…';
+    try {
+        const r = await call('gemmodels', { k });
+        S.cfg.models = r.list;
+        save();
+        if (!r.list.includes($('#model').value.trim()))
+            $('#model').value = r.list[0];
+        S.cfg.model = $('#model').value.trim();
+        fillModels();
+        o.style.color = 'var(--g)';
+        o.textContent = `${r.list.length} models found. Pick one, then Test connection.`;
+    }
+    catch (e) {
+        o.style.color = 'var(--r)';
+        o.textContent = e.message;
+    }
+    $('#kf').disabled = false;
+};
+$('#kr').onclick = () => { S.cfg.key = ''; save(); $('#key').value = ''; $('#km').style.color = 'var(--m)'; $('#km').textContent = 'Key removed.'; };
+$('#rst').onclick = () => { if (confirm('Erase all cards, transactions and settings?')) {
+    localStorage.removeItem('fbpos2');
+    location.reload();
+} };
+log('Server online');
+home();
+refresh();
+</script></body></html>
