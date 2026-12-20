@@ -517,23 +517,158 @@ input:focus,select:focus {
   text-align:right;
 }
 
-.steps {
-  text-align:left;
+.proc {
+  padding:16px 14px;
+}
+
+.pcard {
+  background:var(--w);
+  border:1px solid var(--b);
+  border-radius:14px;
+  padding:16px;
+}
+
+.prow {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.spin {
+  width:34px;
+  height:34px;
+  flex:none;
+  border-radius:50%;
+  border:4px solid #DCE8F5;
+  border-top-color:var(--p);
+  animation:sp .8s linear infinite;
+}
+
+.spin.sm {
+  width:22px;
+  height:22px;
+  border-width:3px;
+}
+
+@keyframes sp {
+  to { transform:rotate(360deg); }
+}
+
+#pm {
+  font-size:18px;
+  font-weight:500;
+}
+
+#pmt {
+  color:var(--m);
+  font-size:13px;
+  margin-top:2px;
+}
+
+#ptime {
+  margin-left:auto;
+  flex:none;
+  background:var(--bg);
+  border-radius:8px;
+  padding:5px 9px;
   font-size:13px;
   color:var(--m);
+  font-variant-numeric:tabular-nums;
+}
+
+.pbar {
+  height:6px;
+  background:#E3EAF2;
+  border-radius:6px;
+  overflow:hidden;
   margin-top:16px;
+}
+
+.pbar i {
+  display:block;
+  height:100%;
+  width:8%;
+  background:var(--p);
+  border-radius:6px;
+  transition:width .35s ease;
+}
+
+.pmeta {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-size:13px;
+  color:var(--m);
+  padding:12px 0 2px;
+}
+
+.pmeta b {
+  color:var(--t);
+  font-weight:500;
+  text-align:right;
+}
+
+.steps {
+  text-align:left;
+  font-size:14px;
+  color:var(--m);
+  margin-top:8px;
 }
 
 .steps div {
   display:flex;
-  gap:8px;
+  gap:10px;
   align-items:center;
-  padding:3px 0;
+  padding:11px 0;
+  border-top:1px solid var(--b);
 }
 
 .steps .i {
-  font-size:18px;
+  font-size:20px;
+  color:#B6C0CE;
+}
+
+.steps div.done {
+  color:var(--t);
+}
+
+.steps div.done .i {
   color:var(--g);
+}
+
+.steps div.act {
+  color:var(--t);
+  font-weight:500;
+}
+
+.steps div.act .i {
+  color:var(--p);
+  animation:sp 1.1s linear infinite;
+}
+
+.pnote {
+  text-align:center;
+  color:var(--m);
+  font-size:12.5px;
+  margin-top:14px;
+}
+
+.ldrow {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:20px 14px;
+  color:var(--m);
+  font-size:14px;
+}
+
+.fh {
+  display:block;
+  color:var(--m);
+  font-size:11.5px;
+  line-height:1.45;
+  margin:-7px 0 12px;
 }
 
 .li {
@@ -1022,12 +1157,21 @@ input:focus,select:focus {
  <div class="bt"><button class="btn r" id="tcx"><span class="i">close</span>Cancel</button></div>
 </section>
 <section class="v f" id="pr">
-  <div class="cen" style="margin-top:40px">
-  <div id="pring">
-  </div>
+  <div class="proc">
+  <div class="pcard">
+  <div class="prow">
+  <div class="spin"></div>
+  <div>
   <h2 id="pm">Connecting…</h2>
-  <div class="steps" id="ps">
+  <p id="pmt">POS → Server · Please wait</p>
   </div>
+  <div id="ptime">0.0s</div>
+  </div>
+  <div class="pbar"><i id="pbf"></i></div>
+  <div class="pmeta" id="pmeta"></div>
+  <div class="steps" id="ps"></div>
+  </div>
+  <p class="pnote">Please wait. Do not remove the card or close the app.</p>
   </div>
   </section>
 <section class="v f" id="rs">
@@ -1275,7 +1419,44 @@ const ring = () => {
             </span>`;
     }).join('') + '</div>';
 };
-const ld = m => `<div class="cen" style="padding:22px">${ring()}<p>${m}</p></div>`;
+const ld = m => `<div class="ldrow"><div class="spin sm"></div><span>${m}</span></div>`;
+/* ---- professional processing screen ---- */
+const PSTEPS = [
+    ['Connecting to server', 'POS → Server'],
+    ['Server received request', 'Checking queue and limits'],
+    ['Checking account', 'Card, balance and status'],
+    ['Confirming result', 'Server → POS']
+];
+let procTimer = null;
+function procStep(n, msg, sub) {
+    $$('#ps div').forEach((d, i) => {
+        d.className = i < n ? 'done' : i === n ? 'act' : '';
+        d.querySelector('.i').textContent = i < n ? 'check_circle' : i === n ? 'sync' : 'radio_button_unchecked';
+    });
+    $('#pm').textContent = msg || PSTEPS[n][0];
+    $('#pmt').textContent = sub || (PSTEPS[n][1] + ' · Please wait');
+    $('#pbf').style.width = [18, 42, 68, 88][n] + '%';
+}
+function procUI(meta) {
+    go('pr', 'Processing', null);
+    $('#pmeta').innerHTML = meta || '';
+    $('#ps').innerHTML = PSTEPS.map(x => `<div><span class="i">radio_button_unchecked</span>${x[0]}</div>`).join('');
+    const t0 = performance.now();
+    $('#ptime').textContent = '0.0s';
+    clearInterval(procTimer);
+    procTimer = setInterval(() => { $('#ptime').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; }, 100);
+    procStep(0);
+}
+function procMsg(m) {
+    if (/Queued/.test(m)) return procStep(1, 'Waiting in server queue', m.replace('…', ''));
+    if (/Server processing/.test(m)) return procStep(1, 'Server is processing', 'Checking request and limits');
+    if (/Account: verifying/.test(m)) return procStep(2, 'Checking account', 'Server is checking card and balance');
+    if (/confirmation/.test(m)) return procStep(3, 'Confirming result', 'Server → POS');
+    if (/Sending|Requesting balance/.test(m)) return procStep(1, 'Sending request to server', 'Please wait');
+    if (/Connecting/.test(m)) return procStep(0);
+    $('#pm').textContent = m;
+}
+function procDone() { clearInterval(procTimer); const b = $('#pbf'); if (b) b.style.width = '100%'; }
 /* ================= SERVER ENGINE ================= */
 const SV = {
     q: [],
@@ -1591,16 +1772,16 @@ $('#tgp').onclick = () => { if (SV.boot)
     return; S.srv.on ? stopSrv() : bootSrv(); refresh(); };
 $('#tgn').onclick = () => { S.srv.net = !S.srv.net; log(S.srv.net ? 'Network restored' : 'Network access restricted'); save(); refresh(); };
 const FL = [
-    ['cores', 'CPU cores'],
-    ['ram', 'RAM total (MB)'],
-    ['base', 'Base RAM (MB)'],
-    ['per', 'RAM / request (MB)'],
-    ['disk', 'Disk (MB)'],
-    ['qmax', 'Queue limit'],
-    ['ms', 'Service time (ms)'],
-    ['timeout', 'POS timeout (ms)'],
-    ['min', 'Min amount (PKR)'],
-    ['max', 'Max amount (PKR)']
+    ['cores', 'CPU cores', 'Requests the server can process at the same time. More cores = bulk transactions finish faster.'],
+    ['ram', 'RAM total (MB)', 'Total server memory. If it fills up, new transactions are rejected as overloaded (503).'],
+    ['base', 'Base RAM (MB)', 'Memory the server uses even when idle, before any transaction.'],
+    ['per', 'RAM / request (MB)', 'Extra memory each transaction uses while it is processing.'],
+    ['disk', 'Disk (MB)', 'Storage for cards, transactions and settings. A very small disk fills up quickly.'],
+    ['qmax', 'Queue limit', 'Maximum transactions waiting in line. Extra transactions are dismissed as overload.'],
+    ['ms', 'Service time (ms)', 'Time the server takes for 1 request. 1000 ms = 1 second. Small = fast, big = long loading.'],
+    ['timeout', 'POS timeout (ms)', 'Longest the POS waits for a server reply. No reply in this time = 504 timeout error. Keep it bigger than service time; for bulk, keep it much bigger.'],
+    ['min', 'Min amount (PKR)', 'Smallest amount allowed in one transaction.'],
+    ['max', 'Max amount (PKR)', 'Biggest amount allowed in one transaction.']
 ];
 function vSrv() {
     go('sv', 'Server', null, 1);
@@ -1611,6 +1792,7 @@ function vSrv() {
         return `<div>
             <label>${f[1]}</label>
             <input data-f="${f[0]}" type="number" inputmode="numeric" min="1" value="${['min', 'max'].includes(f[0]) ? s[f[0]] / 100 : s[f[0]]}">
+            <small class="fh">${f[2]}</small>
             </div>`;
     }).join('');
     $('#acc').innerHTML = Object.keys(s.acc).map(k => `<button class="chip ${s.acc[k] ? 'on' : ''}" data-k="${k}">${k}</button>`).join('');
@@ -1729,15 +1911,14 @@ function toTap() {
 $('#tcx').onclick = home;
 async function run(uid) {
     const { type, amt, qty } = F;
-    go('pr', 'Processing', null);
-    $('#pring').innerHTML = ring();
-    const on = m => { $('#pm').textContent = m; };
-    on('Connecting…');
-    $('#ps').innerHTML = '';
+    procUI(type === 'BAL'
+        ? `<span>Balance inquiry</span><b>Card •••• ${uid.slice(-4)}</b>`
+        : `<span>${type}${qty > 1 ? ' × ' + qty : ''} · Card •••• ${uid.slice(-4)}</span><b>PKR ${mny(amt * qty)}</b>`);
+    const on = procMsg;
     const t0 = performance.now();
     try {
         await call('ping');
-        $('#ps').innerHTML = '<div><span class="i">check_circle</span>POS connected to server</div>';
+        procStep(1, 'Connected to server', 'Sending request…');
         if (type === 'BAL') {
             on('Requesting balance…');
             const r = await call('bal', {
@@ -1790,6 +1971,7 @@ async function run(uid) {
     }
 }
 function res(ok, title, sub, rows, acts) {
+    procDone();
     go('rs', 'Result', null);
     $('#ri').className = 'big ' + (ok ? 'g' : 'r');
     $('#ri').innerHTML = `<span class="i">${ok ? 'check' : 'close'}</span>`;
@@ -1873,14 +2055,12 @@ function vVoid() {
         $('#vn').onclick = () => $('#sh').classList.remove('a');
         $('#vy').onclick = async () => {
             $('#sh').classList.remove('a');
-            go('pr', 'Processing', null);
-            $('#pring').innerHTML = ring();
-            $('#pm').textContent = 'Sending void to server…';
-            $('#ps').innerHTML = '';
+            procUI(`<span>VOID ${t.type} #${t.id}</span><b>PKR ${mny(t.amt)}</b>`);
+            procStep(1, 'Sending void to server', 'Please wait');
             try {
                 const r = await call('void', {
                     id: t.id,
-                    on: m => $('#pm').textContent = m
+                    on: procMsg
                 });
                 res(true, 'Voided', 'Invoice #' + t.id, [['Amount', 'PKR ' + mny(t.amt)], ['Void invoice', r.id]], [['Receipt', '', () => showRc(r)], ['Done', 'g', home]]);
             }
