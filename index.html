@@ -518,30 +518,37 @@ input:focus,select:focus {
 }
 
 .proc {
-  padding:16px 14px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
 }
 
 .pcard {
   background:var(--w);
   border:1px solid var(--b);
-  border-radius:14px;
-  padding:16px;
+  border-radius:18px;
+  padding:30px 22px 24px;
+  width:100%;
+  max-width:340px;
+  text-align:center;
 }
 
 .prow {
-  display:flex;
-  align-items:center;
-  gap:12px;
+  display:block;
+  text-align:center;
 }
 
 .spin {
-  width:34px;
-  height:34px;
-  flex:none;
+  width:58px;
+  height:58px;
+  margin:0 auto;
   border-radius:50%;
-  border:4px solid #DCE8F5;
+  border:5px solid #DCE8F5;
   border-top-color:var(--p);
-  animation:sp .8s linear infinite;
+  animation:sp .55s linear infinite;
 }
 
 .spin.sm {
@@ -555,8 +562,9 @@ input:focus,select:focus {
 }
 
 #pm {
-  font-size:18px;
+  font-size:19px;
   font-weight:500;
+  margin-top:18px;
 }
 
 #pmt {
@@ -595,11 +603,13 @@ input:focus,select:focus {
 
 .pmeta {
   display:flex;
-  justify-content:space-between;
-  gap:12px;
+  justify-content:center;
+  gap:8px;
   font-size:13px;
   color:var(--m);
-  padding:12px 0 2px;
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--b);
 }
 
 .pmeta b {
@@ -1159,17 +1169,10 @@ input:focus,select:focus {
 <section class="v f" id="pr">
   <div class="proc">
   <div class="pcard">
-  <div class="prow">
   <div class="spin"></div>
-  <div>
   <h2 id="pm">Connecting…</h2>
-  <p id="pmt">POS → Server · Please wait</p>
-  </div>
-  <div id="ptime">0.0s</div>
-  </div>
-  <div class="pbar"><i id="pbf"></i></div>
+  <p id="pmt">Please wait</p>
   <div class="pmeta" id="pmeta"></div>
-  <div class="steps" id="ps"></div>
   </div>
   <p class="pnote">Please wait. Do not remove the card or close the app.</p>
   </div>
@@ -1429,23 +1432,13 @@ const PSTEPS = [
 ];
 let procTimer = null;
 function procStep(n, msg, sub) {
-    $$('#ps div').forEach((d, i) => {
-        d.className = i < n ? 'done' : i === n ? 'act' : '';
-        d.querySelector('.i').textContent = i < n ? 'check_circle' : i === n ? 'sync' : 'radio_button_unchecked';
-    });
     $('#pm').textContent = msg || PSTEPS[n][0];
-    $('#pmt').textContent = sub || (PSTEPS[n][1] + ' · Please wait');
-    $('#pbf').style.width = [18, 42, 68, 88][n] + '%';
+    $('#pmt').textContent = sub || 'Please wait';
 }
 function procUI(meta) {
     go('pr', 'Processing', null);
     $('#pmeta').innerHTML = meta || '';
-    $('#ps').innerHTML = PSTEPS.map(x => `<div><span class="i">radio_button_unchecked</span>${x[0]}</div>`).join('');
-    const t0 = performance.now();
-    $('#ptime').textContent = '0.0s';
-    clearInterval(procTimer);
-    procTimer = setInterval(() => { $('#ptime').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; }, 100);
-    procStep(0);
+    procStep(0, 'Connecting…', 'Please wait');
 }
 function procMsg(m) {
     if (/Queued/.test(m)) return procStep(1, 'Waiting in server queue', m.replace('…', ''));
@@ -1456,7 +1449,7 @@ function procMsg(m) {
     if (/Connecting/.test(m)) return procStep(0);
     $('#pm').textContent = m;
 }
-function procDone() { clearInterval(procTimer); const b = $('#pbf'); if (b) b.style.width = '100%'; }
+function procDone() { }
 /* ================= SERVER ENGINE ================= */
 const SV = {
     q: [],
@@ -1918,7 +1911,7 @@ async function run(uid) {
     const t0 = performance.now();
     try {
         await call('ping');
-        procStep(1, 'Connected to server', 'Sending request…');
+        procStep(1, 'Connected', 'Sending request to server…');
         if (type === 'BAL') {
             on('Requesting balance…');
             const r = await call('bal', {
