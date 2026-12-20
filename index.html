@@ -527,14 +527,45 @@ input:focus,select:focus {
 }
 
 .pcard {
-  background:var(--w);
-  border:1px solid var(--b);
-  border-radius:18px;
-  padding:30px 22px 24px;
+  background:none;
+  border:0;
+  padding:0;
   width:100%;
   max-width:340px;
   text-align:center;
 }
+
+.dots {
+  position:relative;
+  width:66px;
+  height:66px;
+  margin:0 auto;
+  animation:sp .7s linear infinite;
+}
+
+.dots span {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:9px;
+  height:9px;
+  margin:-4.5px;
+  border-radius:50%;
+  background:var(--p);
+}
+
+.dots span:nth-child(1) { transform:rotate(0deg) translateY(-28px); opacity:1; }
+.dots span:nth-child(2) { transform:rotate(30deg) translateY(-28px); opacity:.92; }
+.dots span:nth-child(3) { transform:rotate(60deg) translateY(-28px); opacity:.84; }
+.dots span:nth-child(4) { transform:rotate(90deg) translateY(-28px); opacity:.76; }
+.dots span:nth-child(5) { transform:rotate(120deg) translateY(-28px); opacity:.68; }
+.dots span:nth-child(6) { transform:rotate(150deg) translateY(-28px); opacity:.60; }
+.dots span:nth-child(7) { transform:rotate(180deg) translateY(-28px); opacity:.52; }
+.dots span:nth-child(8) { transform:rotate(210deg) translateY(-28px); opacity:.44; }
+.dots span:nth-child(9) { transform:rotate(240deg) translateY(-28px); opacity:.36; }
+.dots span:nth-child(10) { transform:rotate(270deg) translateY(-28px); opacity:.28; }
+.dots span:nth-child(11) { transform:rotate(300deg) translateY(-28px); opacity:.20; }
+.dots span:nth-child(12) { transform:rotate(330deg) translateY(-28px); opacity:.12; }
 
 .prow {
   display:block;
@@ -1169,12 +1200,10 @@ input:focus,select:focus {
 <section class="v f" id="pr">
   <div class="proc">
   <div class="pcard">
-  <div class="spin"></div>
+  <div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <h2 id="pm">Connecting…</h2>
   <p id="pmt">Please wait</p>
-  <div class="pmeta" id="pmeta"></div>
   </div>
-  <p class="pnote">Please wait. Do not remove the card or close the app.</p>
   </div>
   </section>
 <section class="v f" id="rs">
@@ -1437,7 +1466,6 @@ function procStep(n, msg, sub) {
 }
 function procUI(meta) {
     go('pr', 'Processing', null);
-    $('#pmeta').innerHTML = meta || '';
     procStep(0, 'Connecting…', 'Please wait');
 }
 function procMsg(m) {
